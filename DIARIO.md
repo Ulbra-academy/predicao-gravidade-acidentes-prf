@@ -7,7 +7,7 @@
 
 ## Integrantes
 * Danilo Fernandes Araujo Gama
-* [Nome do Integrante 2]
+* Joao Victor da Silva Carvalho
 * Lucas da Silva Nascimento
 
 ## Cronograma de Entregas
@@ -52,5 +52,61 @@ Avaliamos inicialmente quatro candidatos:
    * **Escolha Livre:** `MLPClassifier` (Rede Neural Multilayer Perceptron) (Alvo #2 da busca de hiperparâmetros).
 
 ### 4. Próximos passos (Sessão 02)
-* Comunicar oficialmente o tema e o dataset ao professor até **26/10/2026**.
-* Executar o script `notebooks/01_exploracao.py` sobre o CSV baixado para quantificar valores ausentes, inspecionar a multivaloração da coluna `tracado_via` (que concatena múltiplos atributos separados por `;`) e realizar a separação estratificada entre treino ($80\%$) e teste ($20\%$).
+* [x] Comunicar oficialmente o tema e o dataset ao professor até **26/10/2026**.
+* [ ] Executar a exploração sobre o CSV baixado para quantificar valores ausentes, inspecionar a multivaloração da coluna `tracado_via` (que concatena múltiplos atributos separados por `;`) e realizar a separação estratificada entre treino ($80\%$) e teste ($20\%$).
+
+---
+
+## Sessão 02 - 09/11/2026: [título a preencher]
+
+> **A preencher pelo grupo.** O repositório não tem registro do que foi feito nesta data (o único commit é de 26/10/2026), então esta sessão ficou em branco de propósito, em vez de ser reconstruída de memória.
+
+### 1. O que tentamos
+
+### 2. O que deu errado / O que descartamos (e por quê)
+
+### 3. O que decidimos e por quê
+
+### 4. Próximos passos
+
+---
+
+## Sessão 03 - 15/11/2026: Revisão frente aos requisitos, reorganização do repositório e código das Etapas 1 a 5
+
+### 1. O que tentamos
+Conferimos o estado do projeto contra os cinco requisitos do trabalho (exploração, preparação, quatro modelos, avaliação honesta e busca de hiperparâmetros), com apoio de um assistente de IA (Claude) na revisão e na escrita do código. A partir da revisão:
+
+1. Reorganizamos o repositório na estrutura exigida (`README.md`, `RELATORIO.md`, `DIARIO.md`, `notebooks/`), com `src/` para o código compartilhado.
+2. Convertemos o script inicial de exploração no `notebooks/01_exploracao.ipynb` e o ampliamos (evidência do vazamento, ausentes implícitos, `tracado_via`, coordenadas, horário, relação com o alvo).
+3. Escrevemos `notebooks/02_preparacao.ipynb` e `notebooks/03_modelagem_e_avaliacao.ipynb`, com a preparação centralizada em `src/preparacao.py`.
+4. Como o CSV da PRF ainda não estava na máquina de trabalho, testamos os três notebooks de ponta a ponta com um **CSV sintético** no mesmo formato do `datatran` (6.000 linhas geradas aleatoriamente).
+
+### 2. O que deu errado / O que descartamos (e por quê)
+* **Relatório adiantado em relação aos dados:** a seção 2.2 do relatório descrevia ausentes e anomalias como achados, mas o script de exploração nunca tinha rodado sobre o CSV real. Reescrevemos a seção como hipóteses a verificar, com os números marcados como pendentes.
+* **Nomes de arquivos inconsistentes:** relatório e diário citavam `notebooks/01_exploracao.py`, mas o arquivo era `script_inicial_de_explora_o_de_dados.py` na raiz, e não havia `README.md`. Corrigido na reorganização.
+* **Colunas sem decisão registrada:** `municipio` não estava nem na lista de removidas nem na de mantidas e seguia no DataFrame; `data_inversa` era descartada pelo script sem registro no diário. Ambas agora têm decisão explícita (item 3).
+* **`TargetEncoder` descartado:** estava previsto para as categóricas de alta cardinalidade. Trocamos por One-Hot com agrupamento de categorias raras (`min_frequency`), que controla a dimensionalidade sem usar o alvo e, portanto, sem risco de vazamento na codificação.
+* **Resultados sintéticos não valem como resultado:** nos dados sintéticos o alvo é aleatório, então todos os modelos ficaram no nível da linha de base (F1-macro em torno de $0{,}33$). Isso só confirma que o código executa; nenhum número desse teste entra no relatório.
+* **Tempo de execução:** o notebook 03 levou cerca de 5 minutos com 6.000 linhas em 2 núcleos. Com a base real (dez vezes maior) a busca de hiperparâmetros pode demorar bastante; deixamos o parâmetro `AMOSTRA_BUSCA` para rodar a busca em uma amostra estratificada do treino, se necessário.
+
+### 3. O que decidimos e por quê
+Decisões propostas nesta sessão, **a confirmar pelo grupo**:
+
+1. **Ano da base:** `datatran2025.csv` (ano completo mais recente).
+2. **Método de conjunto:** `HistGradientBoostingClassifier`, por ser rápido em dezenas de milhares de linhas e aceitar `class_weight="balanced"`.
+3. **`pessoas` removida e `veiculos` mantida:** `pessoas` é a soma das contagens de vítimas e ilesos, ou seja, carrega a informação pós-evento; `veiculos` é uma circunstância do acidente.
+4. **`tipo_acidente` e `causa_acidente` mantidas, com comparação:** só são conhecidas depois do acidente. O notebook 03 compara o desempenho com e sem elas, e o relatório registra a limitação.
+5. **`municipio` removida:** cardinalidade muito alta e redundante com `uf`, `br`, `km` e coordenadas.
+6. **`data_inversa` vira mês cíclico** (seno/cosseno), para capturar sazonalidade; `br` passa a ser tratada como categórica.
+7. **Linha de base:** incluímos um `DummyClassifier` na comparação, para medir o ganho real dos quatro modelos.
+8. **Conjunto de teste protegido:** a avaliação final no notebook 03 só roda com `AVALIAR_NO_TESTE = True`, para garantir que o teste seja usado uma única vez.
+
+Seguem **em aberto**, porque dependem da exploração com os dados reais: alvo multiclasse ou binário, e as justificativas de preparação que citam números.
+
+### 4. Próximos passos (Sessão 04)
+* [ ] Baixar `datatran2025.csv` para `data/raw/` e rodar o `01_exploracao.ipynb`.
+* [ ] Preencher as células de observações do notebook 01 e a seção 2 do relatório com os números reais.
+* [ ] Decidir entre alvo multiclasse e binário e ajustar `ALVO` no notebook 03.
+* [ ] Conferir no notebook 02 se os indicadores de `tracado_via` cobrem os elementos do CSV real.
+* [ ] Rodar o notebook 03, registrar a validação cruzada e a busca de hiperparâmetros, e só então fazer a avaliação final no teste.
+* [ ] Preencher a sessão 02 deste diário.

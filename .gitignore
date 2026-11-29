@@ -1,0 +1,8 @@
+# dados da PRF (baixar conforme o README)
+data/
+
+# Python e Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
