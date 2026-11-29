@@ -104,9 +104,40 @@ Decisões propostas nesta sessão, **a confirmar pelo grupo**:
 Seguem **em aberto**, porque dependem da exploração com os dados reais: alvo multiclasse ou binário, e as justificativas de preparação que citam números.
 
 ### 4. Próximos passos (Sessão 04)
-* [ ] Baixar `datatran2025.csv` para `data/raw/` e rodar o `01_exploracao.ipynb`.
-* [ ] Preencher as células de observações do notebook 01 e a seção 2 do relatório com os números reais.
-* [ ] Decidir entre alvo multiclasse e binário e ajustar `ALVO` no notebook 03.
-* [ ] Conferir no notebook 02 se os indicadores de `tracado_via` cobrem os elementos do CSV real.
+* [x] Baixar `datatran2025.csv` para `data/raw/` e rodar o `01_exploracao.ipynb`.
+* [x] Preencher as células de observações do notebook 01 e a seção 2 do relatório com os números reais.
+* [x] Decidir entre alvo multiclasse e binário e ajustar `ALVO` no notebook 03.
+* [x] Conferir no notebook 02 se os indicadores de `tracado_via` cobrem os elementos do CSV real.
 * [ ] Rodar o notebook 03, registrar a validação cruzada e a busca de hiperparâmetros, e só então fazer a avaliação final no teste.
 * [ ] Preencher a sessão 02 deste diário.
+
+---
+
+## Sessão 04 - 29/11/2026: Exploração com os dados reais e início da modelagem
+
+### 1. O que tentamos
+1. **Versionamos o trabalho da Sessão 03.** A versão reorganizada (notebooks 01 a 03, `src/`, `README.md`, `RELATORIO.md`, `DIARIO.md`) existia só em um zip no Google Drive e foi levada para o repositório, substituindo o script inicial e as versões antigas do diário e do relatório.
+2. **Baixamos a base de 2025** do Portal de Dados Abertos da PRF nos três formatos (por ocorrência, por pessoa e por pessoa com todas as causas). Só o `datatran2025.csv` (por ocorrência) é usado; os outros ficam em `data/raw/` sem uso, conforme a decisão da Sessão 01.
+3. **Rodamos os notebooks 01 e 02 sobre o CSV real** e preenchemos as observações do notebook 01, as confirmações do notebook 02 e as seções 2 e 3 do relatório com os números observados.
+4. **Iniciamos o notebook 03** (validação cruzada, poda da árvore, busca de hiperparâmetros e comparação com e sem `tipo_acidente`/`causa_acidente`), com `AVALIAR_NO_TESTE = False`.
+
+### 2. O que deu errado / O que descartamos (e por quê)
+* **Várias hipóteses de qualidade dos dados não se confirmaram.** A base de 2025 é bem mais limpa do que supúnhamos pelo dicionário: nenhuma coluna preditora tem `NaN`, nenhuma coordenada é zerada ou fica fora do Brasil, e só duas colunas têm ausentes implícitos (`condicao_metereologica` com 1,40% e `sentido_via` com 0,24%). Reescrevemos a seção 2.2 do relatório como hipótese contra resultado, em vez de apagar as hipóteses, para registrar o que esperávamos e o que encontramos.
+* **A etapa de coordenadas inválidas não é acionada em 2025.** Mantivemos a regra no código como proteção para outros anos, mas o relatório deixa claro que ela não altera nenhuma linha desta base.
+* **Hipótese de que a chuva aumenta a gravidade:** descartada pelos dados. A taxa de fatais na chuva (6,5%) fica abaixo da geral (7,18%); nevoeiro é que aparece acima (10,8%).
+* **Python do sistema sem as bibliotecas:** criamos um ambiente virtual `.venv` no projeto (já ignorado pelo `.gitignore`) e instalamos o `requirements.txt`.
+
+### 3. O que decidimos e por quê
+1. **Alvo multiclasse.** A classe fatal tem 7,18% (cerca de 4.200 casos no treino), suficiente para aprender. O desbalanceamento (10,8x) é tratado com `class_weight="balanced"` e com F1-macro e recall da classe fatal como métricas. A versão binária continua disponível no código.
+2. **Ausentes implícitos como categoria `Desconhecido`, e não pela moda.** O ausente é informativo: sem condição meteorológica, a taxa de fatais é 9,75%, contra 7,15% com ela preenchida.
+3. **`municipio` removida** (confirmado): 1.802 categorias, 1.783 com menos de 0,5% das linhas.
+4. **Indicadores de `tracado_via` mantidos como estão:** as 547 combinações vêm de 12 elementos, e os 5 indicadores cobrem todos, exceto "Reta", que é o caso padrão.
+5. **Mês cíclico mantido**, mesmo com sazonalidade fraca (taxa de fatais entre 6,6% e 8,0% por mês). A importância por permutação vai mostrar se ele contribui.
+6. **`km ≤ 0` (280 linhas) e acidentes com mais de 10 veículos (50) mantidos:** são valores plausíveis ou eventos reais (engavetamentos), não erros evidentes.
+7. **Ordem da avaliação:** primeiro rodar o notebook 03 só com validação cruzada, conferir os resultados e, só depois, rodar uma única vez com `AVALIAR_NO_TESTE = True`.
+
+### 4. Próximos passos
+* [ ] Registrar no relatório (seção 4) e nas observações do notebook 03 os resultados da validação cruzada, da poda e da busca de hiperparâmetros.
+* [ ] Rodar a avaliação final no teste, uma única vez, e preencher a seção 5 do relatório.
+* [ ] Preencher a sessão 02 deste diário.
+* [ ] Confirmar com o grupo as decisões propostas na Sessão 03.

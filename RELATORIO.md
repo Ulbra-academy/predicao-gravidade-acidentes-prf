@@ -22,35 +22,57 @@ As rodovias federais brasileiras concentram grande parte do fluxo de cargas e pa
 
 ## 2. Etapa 1: Exploração dos Dados (EDA)
 
-*(Seção a consolidar com os resultados de `notebooks/01_exploracao.ipynb`. **Pendente:** o notebook ainda não foi executado sobre o CSV real.)*
+*(Resultados de `notebooks/01_exploracao.ipynb` sobre o `datatran2025.csv`. Todos os números desta seção são do conjunto de treino, exceto a volumetria bruta.)*
 
 ### 2.1. Volumetria e Distribuição da Variável-Alvo
-* **Total de linhas e atributos brutos:** *[A preencher após execução do notebook 01]*
-* **Proporção das classes em `classificacao_acidente`:**
-  * *Com Vítimas Feridas:* *[X]%*
-  * *Sem Vítimas:* *[Y]%*
-  * *Com Vítimas Fatais:* *[Z]%*
+* **Base bruta:** **72.529 linhas e 30 colunas** (ocorrências de 01/01/2025 a 31/12/2025), sem linhas duplicadas nem `id` repetido. Uma linha sem `classificacao_acidente` foi removida.
+* **Divisão:** 58.022 linhas de treino e 14.506 de teste (80/20 estratificado), separadas antes da exploração.
+* **Proporção das classes em `classificacao_acidente` (treino):**
+  * *Com Vítimas Feridas:* **77,46%**
+  * *Sem Vítimas:* **15,36%**
+  * *Com Vítimas Fatais:* **7,18%**
+* **Vazamento confirmado:** uma regra que usa só as contagens de vítimas ("houve morto?", "houve ferido?") reconstrói a classificação com **100% de acerto**, o que confirma a exclusão dessas colunas.
+* **Formulação do alvo:** a razão entre a classe mais e a menos frequente é de 10,8x. Optamos pelo alvo **multiclasse**: a classe fatal tem cerca de 4.200 exemplos no treino, suficientes para aprender, e o desbalanceamento é tratado com `class_weight="balanced"` e com métricas que não dependem da classe majoritária (seção 5.1).
 
 ### 2.2. Qualidade dos Dados: O que falta e o que é estranho
 
-Os itens abaixo são **hipóteses levantadas a partir do dicionário de dados**, ainda não confirmadas. Cada uma tem uma seção correspondente no notebook 01 e deve ser reescrita com os números observados.
+Antes da exploração, levantamos hipóteses a partir do dicionário de dados. Várias não se confirmaram: a base de 2025 é mais limpa do que esperávamos.
 
-| Hipótese | Onde verificar (notebook 01) | Resultado observado |
+| Hipótese | Notebook 01 | Resultado observado |
+| :--- | :---: | :--- |
+| Há `NaN` em `br`, `km` e `classificacao_acidente` | Seção 6 | **Não confirmada.** Nenhuma coluna preditora tem `NaN`; só 1 linha sem classificação. |
+| Categóricas usam textos como `"Ignorado"` para dado não preenchido | Seção 6 | **Confirmada em parte.** Só em `condicao_metereologica` ("Ignorado", 1,40%) e `sentido_via` ("Não Informado", 0,24%). `fase_dia` não tem ausentes. |
+| O dado ausente é informativo | Seção 6 | **Confirmada.** Sem condição meteorológica, a taxa de fatais é 9,75% (contra 7,15%). Nas 139 linhas sem sentido da via não há fatais. |
+| Há coordenadas zeradas ou fora do território brasileiro | Seção 9 | **Não confirmada.** Nenhuma coordenada ausente, zerada ou fora do Brasil. |
+| `km` tem valores extremos | Seção 9 | **Confirmada em parte.** 280 linhas com `km ≤ 0` e nenhuma acima de 1.500 km. Em `veiculos` há 50 acidentes com mais de 10 veículos (máximo de 82). |
+| `tracado_via` gera muitas combinações raras | Seção 8 | **Confirmada.** 547 combinações formadas por só 12 elementos; 25,9% das linhas combinam mais de um. |
+| `municipio`, `causa_acidente` e `br` têm cardinalidade alta | Seção 7 | **Confirmada.** 1.802 municípios, 69 causas e 114 rodovias. |
+| `horario` vem como texto e a gravidade varia ao longo do dia | Seção 10 | **Confirmada.** Nenhum horário inválido. A taxa de fatais é de 10,1% à noite e 11,0% ao amanhecer, contra 5,1% em pleno dia. |
+
+### 2.3. Relação das Variáveis com a Gravidade
+
+Taxa de acidentes fatais por categoria no treino (taxa geral: 7,18%):
+
+| Variável | Maior taxa de fatais | Menor taxa de fatais |
 | :--- | :--- | :--- |
-| Há `NaN` em `br`, `km` e `classificacao_acidente` | Seção 6 | *A preencher* |
-| Categóricas usam textos como `"Ignorado"` para dado não preenchido (`fase_dia`, `condicao_metereologica`, `sentido_via`) | Seção 6 | *A preencher* |
-| O dado ausente é informativo (taxa de fatais diferente quando falta) | Seção 6 | *A preencher* |
-| Há coordenadas zeradas ou fora do território brasileiro | Seção 9 | *A preencher* |
-| `km` tem valores extremos | Seção 9 | *A preencher* |
-| `tracado_via` concatena elementos com `;` e gera muitas combinações raras | Seção 8 | *A preencher* |
-| `municipio`, `causa_acidente` e `br` têm cardinalidade alta | Seção 7 | *A preencher* |
-| `horario` vem como texto `HH:MM:SS` e a gravidade varia ao longo do dia | Seção 10 | *A preencher* |
+| `tipo_pista` | Simples: 9,9% | Múltipla: 3,9% |
+| `uso_solo` | Fora de área urbana: 9,1% | Área urbana: 4,6% |
+| `fase_dia` | Amanhecer: 11,0% / Plena noite: 10,1% | Pleno dia: 5,1% |
+| `veiculos` | Mais de 5 veículos: 17,5% | 1 veículo: 3,5% |
+| `tracado_via` | Ponte: 11,3% / Declive: 9,7% | Rotatória: 2,1% / Interseção: 3,1% |
+| `condicao_metereologica` | Nevoeiro/Neblina: 10,8% | Garoa/Chuvisco: 5,8% (chuva: 6,5%) |
+| `uf` | MA: 19,3% / PA: 17,6% | SP: 4,2% / DF: 4,5% |
+| `tipo_acidente` | Colisão frontal: 29,4% / Atropelamento de pedestre: 28,8% | Incêndio: 0% |
+
+* **Chuva não aumenta a gravidade:** a taxa de fatais na chuva (6,5%) fica abaixo da geral. Uma explicação provável é que a chuva aumenta o número de acidentes leves, e não a proporção de graves.
+* **A sazonalidade é fraca:** a taxa mensal varia só entre 6,6% e 8,0%.
+* **`tipo_acidente` e `causa_acidente` são as variáveis que mais separam as classes.** Causas ligadas a pedestres e contramão passam de 24% de fatais. Como são registradas depois do acidente, a seção 4.3 mede quanto o desempenho depende delas.
 
 ---
 
 ## 3. Etapa 2: Preparação dos Dados
 
-*(Implementada em `src/preparacao.py` e demonstrada em `notebooks/02_preparacao.ipynb`. As justificativas que citam números serão confirmadas com a exploração.)*
+*(Implementada em `src/preparacao.py` e demonstrada em `notebooks/02_preparacao.ipynb`. As justificativas foram conferidas com os números da exploração.)*
 
 ### 3.1. Isolamento Imediato do Conjunto de Teste
 Antes de qualquer exploração, imputação ou escalonamento, o conjunto de dados é dividido de forma estratificada (`train_test_split` com `stratify=y` e `random_state=42`, no notebook 01) em:
@@ -58,17 +80,17 @@ Antes de qualquer exploração, imputação ou escalonamento, o conjunto de dado
 * **Conjunto de Teste ($20\%$):** Mantido intocado até a avaliação final (Etapa 4).
 
 ### 3.2. Tratamento de Dados Ausentes (Justificativa)
-* **Numéricas (`km`, `latitude`, `longitude`):** Imputação pela **mediana** via `SimpleImputer(strategy="median", add_indicator=True)`, mais robusta que a média a assimetria e *outliers*. O indicador preserva a informação de que o valor estava ausente. Coordenadas zeradas ou fora do Brasil são tratadas como ausentes antes da imputação.
-* **Categóricas (`condicao_metereologica`, `tipo_pista`, etc.):** Padronização de termos `"Ignorado"`/`NaN` em uma categoria explícita `"Desconhecido"`, preservando a informação de que o agente não pôde aferir a condição no local.
+* **Numéricas (`km`, `latitude`, `longitude`):** Imputação pela **mediana** via `SimpleImputer(strategy="median", add_indicator=True)`, mais robusta que a média a assimetria e *outliers*. O indicador preserva a informação de que o valor estava ausente. Coordenadas zeradas ou fora do Brasil são tratadas como ausentes antes da imputação. Na base de 2025 nenhuma numérica tem ausentes e nenhuma coordenada é inválida (seção 2.2), então essa etapa funciona como proteção para dados de outros anos.
+* **Categóricas (`condicao_metereologica`, `sentido_via`):** Padronização de termos `"Ignorado"`/`"Não Informado"`/`NaN` em uma categoria explícita `"Desconhecido"`, em vez de imputar pela moda. A escolha se apoia na EDA: quando falta a condição meteorológica, a taxa de fatais sobe de 7,15% para 9,75%, e imputar pela moda ("Céu Claro") apagaria essa diferença.
 
 ### 3.3. Tratamento de Variáveis Categóricas e Engenharia de Atributos
 * **Transformação Cíclica de Horário:** Conversão da hora $h \in [0, 23]$ em componentes trigonométricos para preservar a continuidade à meia-noite:
   $$\text{hora\_sin} = \sin\left(\frac{2\pi \cdot h}{24}\right), \quad \text{hora\_cos} = \cos\left(\frac{2\pi \cdot h}{24}\right)$$
-* **Mês cíclico:** `data_inversa` é reduzida ao mês, também codificado em seno e cosseno, para capturar sazonalidade.
-* **Simplificação de `tracado_via`:** Extração de indicadores binários (*flags*) para os elementos da via (`tem_curva`, `tem_aclive_declive`, `tem_intersecao`, `em_obras`, `tem_ponte_viaduto_tunel`), evitando explosão dimensional.
+* **Mês cíclico:** `data_inversa` é reduzida ao mês, também codificado em seno e cosseno, para capturar sazonalidade. A sazonalidade observada é fraca (seção 2.3), mas o atributo foi mantido; a importância por permutação mostra quanto ele contribui.
+* **Simplificação de `tracado_via`:** As 547 combinações são substituídas por indicadores binários (*flags*) para os elementos da via (`tem_curva`, `tem_aclive_declive`, `tem_intersecao`, `em_obras`, `tem_ponte_viaduto_tunel`), evitando explosão dimensional. No CSV real, só o elemento "Reta" fica fora dos indicadores; ele é o caso padrão (todos em 0).
 * **`br` como categórica:** o número da rodovia é um identificador, não uma quantidade.
-* **`municipio` removida:** cardinalidade muito alta e redundante com `uf`, `br`, `km` e coordenadas.
-* **Codificação (*Encoding*):** `OneHotEncoder` com `min_frequency=0.01` em todas as categóricas: categorias com menos de 1% das linhas são agrupadas, o que controla a dimensionalidade de `uf`, `br` e `causa_acidente`. Preferimos esse agrupamento ao `TargetEncoder` porque ele não usa o alvo e, portanto, não traz risco de vazamento na codificação.
+* **`municipio` removida:** 1.802 categorias, 1.783 delas com menos de 0,5% das linhas, e redundante com `uf`, `br`, `km` e coordenadas.
+* **Codificação (*Encoding*):** `OneHotEncoder` com `min_frequency=0.01` em todas as categóricas: categorias com menos de 1% das linhas são agrupadas, o que controla a dimensionalidade de `uf`, `br` e `causa_acidente` (por exemplo, `br` passa de 114 rodovias para 24 colunas e `causa_acidente` de 69 causas para 19). No total, as 23 colunas de entrada viram 118 depois do pré-processamento. Preferimos esse agrupamento ao `TargetEncoder` porque ele não usa o alvo e, portanto, não traz risco de vazamento na codificação.
 
 ### 3.4. Escalonamento de Variáveis Numéricas
 * Aplicação de `StandardScaler` (padronização com média $\mu = 0$ e desvio-padrão $\sigma = 1$) sobre as variáveis contínuas e de contagem (`km`, `veiculos`, `latitude`, `longitude` e os componentes cíclicos de hora e mês).
