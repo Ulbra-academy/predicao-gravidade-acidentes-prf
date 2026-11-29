@@ -119,12 +119,16 @@ Seguem **em aberto**, porque dependem da exploração com os dados reais: alvo m
 1. **Versionamos o trabalho da Sessão 03.** A versão reorganizada (notebooks 01 a 03, `src/`, `README.md`, `RELATORIO.md`, `DIARIO.md`) existia só em um zip no Google Drive e foi levada para o repositório, substituindo o script inicial e as versões antigas do diário e do relatório.
 2. **Baixamos a base de 2025** do Portal de Dados Abertos da PRF nos três formatos (por ocorrência, por pessoa e por pessoa com todas as causas). Só o `datatran2025.csv` (por ocorrência) é usado; os outros ficam em `data/raw/` sem uso, conforme a decisão da Sessão 01.
 3. **Rodamos os notebooks 01 e 02 sobre o CSV real** e preenchemos as observações do notebook 01, as confirmações do notebook 02 e as seções 2 e 3 do relatório com os números observados.
-4. **Iniciamos o notebook 03** (validação cruzada, poda da árvore, busca de hiperparâmetros e comparação com e sem `tipo_acidente`/`causa_acidente`), com `AVALIAR_NO_TESTE = False`.
+4. **Rodamos o notebook 03 em duas etapas.** Primeiro só com validação cruzada (`AVALIAR_NO_TESTE = False`, 8m50s em 12 núcleos): quatro modelos, poda da árvore, busca de hiperparâmetros com 20 combinações no treino completo (sem precisar do `AMOSTRA_BUSCA`) e comparação com e sem `tipo_acidente`/`causa_acidente`. Depois de conferir os resultados e corrigir a árvore (item 2), rodamos uma única vez com `AVALIAR_NO_TESTE = True` (6m13s).
+5. **Preenchemos as seções 4 e 5 do relatório** e as observações e conclusões do notebook 03.
 
 ### 2. O que deu errado / O que descartamos (e por quê)
 * **Várias hipóteses de qualidade dos dados não se confirmaram.** A base de 2025 é bem mais limpa do que supúnhamos pelo dicionário: nenhuma coluna preditora tem `NaN`, nenhuma coordenada é zerada ou fica fora do Brasil, e só duas colunas têm ausentes implícitos (`condicao_metereologica` com 1,40% e `sentido_via` com 0,24%). Reescrevemos a seção 2.2 do relatório como hipótese contra resultado, em vez de apagar as hipóteses, para registrar o que esperávamos e o que encontramos.
 * **A etapa de coordenadas inválidas não é acionada em 2025.** Mantivemos a regra no código como proteção para outros anos, mas o relatório deixa claro que ela não altera nenhuma linha desta base.
 * **Hipótese de que a chuva aumenta a gravidade:** descartada pelos dados. A taxa de fatais na chuva (6,5%) fica abaixo da geral (7,18%); nevoeiro é que aparece acima (10,8%).
+* **A árvore da comparação final não era a melhor árvore.** A tabela de poda mostrou que `max_depth=3` chega a F1-Macro 0,491 na validação, mas o notebook comparava a árvore inicial (só com `min_samples_leaf=20`, 0,425) e não usava o resultado da poda. Corrigimos o notebook para que a árvore final seja a de melhor validação; a escolha continua feita só no treino, antes de abrir o teste. Registramos também a contrapartida: a árvore rasa perde em recall da classe fatal (0,579 → 0,435) e em ROC-AUC (0,706 → 0,632).
+* **A rede neural quase não prevê a classe fatal** (recall de 0,11 na validação e 0,13 no teste), apesar do ROC-AUC alto (0,78). O `MLPClassifier` não aceita `class_weight`, e a busca de hiperparâmetros não resolveu, porque a causa é o desbalanceamento. Mantivemos o modelo como está e registramos a limitação; a reamostragem da classe fatal fica como trabalho futuro.
+* **A busca de hiperparâmetros rendeu pouco:** +0,006 de F1-Macro no boosting e +0,004 na rede neural. As cinco melhores combinações do boosting ficaram entre 0,497 e 0,499.
 * **Python do sistema sem as bibliotecas:** criamos um ambiente virtual `.venv` no projeto (já ignorado pelo `.gitignore`) e instalamos o `requirements.txt`.
 
 ### 3. O que decidimos e por quê
@@ -135,9 +139,13 @@ Seguem **em aberto**, porque dependem da exploração com os dados reais: alvo m
 5. **Mês cíclico mantido**, mesmo com sazonalidade fraca (taxa de fatais entre 6,6% e 8,0% por mês). A importância por permutação vai mostrar se ele contribui.
 6. **`km ≤ 0` (280 linhas) e acidentes com mais de 10 veículos (50) mantidos:** são valores plausíveis ou eventos reais (engavetamentos), não erros evidentes.
 7. **Ordem da avaliação:** primeiro rodar o notebook 03 só com validação cruzada, conferir os resultados e, só depois, rodar uma única vez com `AVALIAR_NO_TESTE = True`.
+8. **Modelo escolhido: Gradient Boosting após a busca** (F1-Macro 0,499 e ROC-AUC 0,782 na validação). No teste: F1-Macro 0,504, ROC-AUC 0,785 e recall da classe fatal 0,674, dentro da faixa da validação, com a mesma ordem entre os modelos. A Regressão Logística ficou a cerca de 0,01 e é a alternativa mais interpretável.
+9. **Versão principal com `tipo_acidente` e `causa_acidente`.** Sem elas o F1-Macro cai de 0,499 para 0,401 e o ROC-AUC de 0,782 para 0,679. Como a pergunta parte do registro das circunstâncias do acidente, a versão com as duas colunas é a principal, e a dependência delas fica registrada como limitação.
+10. **Resultado do teste reportado como está.** Depois da avaliação no teste nada mais foi ajustado.
 
 ### 4. Próximos passos
-* [ ] Registrar no relatório (seção 4) e nas observações do notebook 03 os resultados da validação cruzada, da poda e da busca de hiperparâmetros.
-* [ ] Rodar a avaliação final no teste, uma única vez, e preencher a seção 5 do relatório.
+* [x] Registrar no relatório (seção 4) e nas observações do notebook 03 os resultados da validação cruzada, da poda e da busca de hiperparâmetros.
+* [x] Rodar a avaliação final no teste, uma única vez, e preencher a seção 5 do relatório.
+* [ ] Revisar o relatório em grupo e preparar a apresentação de 12/12/2026.
 * [ ] Preencher a sessão 02 deste diário.
 * [ ] Confirmar com o grupo as decisões propostas na Sessão 03.

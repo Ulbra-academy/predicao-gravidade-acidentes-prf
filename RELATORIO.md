@@ -103,25 +103,47 @@ Antes de qualquer exploração, imputação ou escalonamento, o conjunto de dado
 Avaliamos quatro famílias distintas de algoritmos encapsuladas em `Pipeline` do `scikit-learn` para impedir vazamento entre *folds*:
 
 1. **Modelo Linear:** `LogisticRegression(class_weight="balanced", max_iter=1000)`
-2. **Árvore de Decisão:** `DecisionTreeClassifier(class_weight="balanced")`
+2. **Árvore de Decisão:** `DecisionTreeClassifier(class_weight="balanced")`, com profundidade escolhida por validação cruzada (seção 4.1)
 3. **Método de Conjunto (Boosting):** `HistGradientBoostingClassifier(class_weight="balanced")` *(Alvo #1 de Tuning)*
-4. **Escolha Livre:** `MLPClassifier` (Rede Neural Multilayer Perceptron) *(Alvo #2 de Tuning)*. O `MLPClassifier` não aceita pesos de classe, limitação registrada na seção 5.3.
+4. **Escolha Livre:** `MLPClassifier` (Rede Neural Multilayer Perceptron) *(Alvo #2 de Tuning)*. O `MLPClassifier` não aceita pesos de classe, limitação discutida na seção 5.3.
 
 Um `DummyClassifier` (sorteio conforme a proporção das classes) entra na comparação como linha de base, sem contar como modelo.
 
 ### 4.1. Árvore de Decisão: efeito da poda
-*(A preencher com a tabela treino vs. validação por `max_depth`, seção 4 do notebook 03.)*
+
+F1-Macro médio no treino e na validação (5 folds) para diferentes profundidades máximas:
+
+| `max_depth` | Treino | Validação | Diferença (*overfitting*) |
+| :--- | :---: | :---: | :---: |
+| sem limite | 1,000 | 0,456 | 0,544 |
+| 20 | 0,689 | 0,458 | 0,231 |
+| 12 | 0,498 | 0,451 | 0,047 |
+| 8 | 0,463 | 0,450 | 0,013 |
+| 5 | 0,482 | 0,479 | 0,003 |
+| **3** | **0,491** | **0,491** | **0,000** |
+
+Sem limite, a árvore **decora o treino**: acerta tudo nele e perde mais da metade da nota na validação. Ao restringir a profundidade, a diferença some e a validação melhora. A profundidade 3 foi escolhida pela validação e é a árvore usada na comparação final. O ganho em F1-Macro (0,425 → 0,491 em relação à árvore inicial, que tinha só `min_samples_leaf=20`) vem com uma perda em recall da classe fatal (0,579 → 0,435) e em ROC-AUC (0,706 → 0,632): uma árvore com no máximo 8 folhas produz poucas probabilidades distintas e ordena mal os casos.
 
 ### 4.2. Busca de Hiperparâmetros
-Busca aleatória (`RandomizedSearchCV`, mesma validação cruzada de 5 folds, otimizando F1-Macro) nos dois modelos mais flexíveis:
+Busca aleatória (`RandomizedSearchCV`, 20 combinações, mesma validação cruzada de 5 folds sobre o treino completo, otimizando F1-Macro) nos dois modelos mais flexíveis:
 
-| Modelo | Hiperparâmetros buscados | Melhor combinação |
-| :--- | :--- | :--- |
-| Gradient Boosting | `learning_rate`, `max_iter`, `max_leaf_nodes`, `min_samples_leaf`, `l2_regularization` | *A preencher* |
-| MLP | `hidden_layer_sizes`, `alpha`, `learning_rate_init`, `batch_size` | *A preencher* |
+| Modelo | Hiperparâmetros buscados | Melhor combinação | F1-Macro antes → depois |
+| :--- | :--- | :--- | :---: |
+| Gradient Boosting | `learning_rate`, `max_iter`, `max_leaf_nodes`, `min_samples_leaf`, `l2_regularization` | `learning_rate=0,038`, `max_iter=363`, `max_leaf_nodes=54`, `min_samples_leaf=44`, `l2_regularization=0,008` | 0,493 → 0,499 |
+| MLP | `hidden_layer_sizes`, `alpha`, `learning_rate_init`, `batch_size` | `hidden_layer_sizes=(64,)`, `alpha=1,3e-5`, `learning_rate_init=0,0008`, `batch_size=128` | 0,471 → 0,475 |
+
+O ganho foi modesto nos dois casos. No boosting, as cinco melhores combinações ficaram entre 0,497 e 0,499, ou seja, o modelo é pouco sensível aos hiperparâmetros nessa faixa. Na rede neural, a busca não resolveu o problema principal: o recall da classe fatal continuou em torno de 0,11, porque a causa é o desbalanceamento e não a configuração da rede.
 
 ### 4.3. Efeito de `tipo_acidente` e `causa_acidente`
-*(A preencher com a comparação com e sem as duas colunas, seção 7 do notebook 03.)*
+
+Gradient Boosting ajustado, validação cruzada de 5 folds:
+
+| Atributos | F1-Macro | Recall fatal | ROC-AUC | Acurácia balanceada |
+| :--- | :---: | :---: | :---: | :---: |
+| Com tipo e causa | 0,499 ± 0,005 | 0,651 ± 0,010 | 0,782 ± 0,004 | 0,614 ± 0,005 |
+| Sem tipo e causa | 0,401 ± 0,005 | 0,634 ± 0,016 | 0,679 ± 0,006 | 0,515 ± 0,008 |
+
+Boa parte do poder preditivo vem dessas duas colunas, que só são registradas depois do acidente. O recall da classe fatal quase não muda por causa do `class_weight="balanced"`, mas a precisão cai: o modelo continua sinalizando os fatais, com muito mais falsos alarmes. A **versão principal usa as duas colunas**, porque a pergunta do trabalho parte do registro das circunstâncias do acidente. A versão sem elas é a referência para um uso antecipado (antes de o agente registrar tipo e causa).
 
 ---
 
@@ -129,17 +151,50 @@ Busca aleatória (`RandomizedSearchCV`, mesma validação cruzada de 5 folds, ot
 
 ### 5.1. Estratégia de Validação e Métricas Escolhidas
 * **Validação Cruzada:** `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)` executado exclusivamente sobre o conjunto de treino.
-* **Métricas Principais:** Como a distribuição de gravidade dos acidentes é desbalanceada, a **Acurácia** isolada é enganosa. Adotamos **F1-Macro** (métrica principal de escolha), **Recall da classe fatal** e **ROC-AUC (One-vs-Rest / Binário)**, com a acurácia balanceada como apoio.
-* **Uso do teste:** os quatro modelos são avaliados no conjunto de teste uma única vez, depois de fechadas todas as escolhas por validação cruzada.
+* **Métricas Principais:** Como a distribuição de gravidade dos acidentes é desbalanceada, a **Acurácia** isolada é enganosa. Adotamos **F1-Macro** (métrica principal de escolha), **Recall da classe fatal** e **ROC-AUC (One-vs-Rest)**, com a acurácia balanceada como apoio.
+* **Uso do teste:** os quatro modelos, na versão final de cada um (após a poda ou a busca), foram reajustados no treino completo e avaliados no conjunto de teste **uma única vez**, depois de fechadas todas as escolhas por validação cruzada.
 
 ### 5.2. Tabela Comparativa (Validação Cruzada vs. Conjunto de Teste)
 
-| Modelo | F1-Macro (CV Média $\pm$ DP) | ROC-AUC (CV Média $\pm$ DP) | F1-Macro (Teste Final) | ROC-AUC (Teste Final) |
-| :--- | :---: | :---: | :---: | :---: |
-| 1. Regressão Logística (Linear) | *A preencher* | *A preencher* | *A preencher* | *A preencher* |
-| 2. Árvore de Decisão | *A preencher* | *A preencher* | *A preencher* | *A preencher* |
-| 3. Gradient Boosting (Pós-Tuning) | *A preencher* | *A preencher* | *A preencher* | *A preencher* |
-| 4. Escolha Livre — MLP (Pós-Tuning) | *A preencher* | *A preencher* | *A preencher* | *A preencher* |
+| Modelo | F1-Macro (CV Média $\pm$ DP) | ROC-AUC (CV Média $\pm$ DP) | F1-Macro (Teste) | ROC-AUC (Teste) | Recall fatal (Teste) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| 0. Linha de base (`DummyClassifier`) | 0,335 ± 0,007 | 0,501 ± 0,006 | 0,329 | 0,498 | 0,064 |
+| 1. Regressão Logística (Linear) | 0,487 ± 0,003 | 0,770 ± 0,003 | 0,488 | 0,773 | 0,655 |
+| 2. Árvore de Decisão (`max_depth=3`) | 0,491 ± 0,007 | 0,632 ± 0,004 | 0,499 | 0,638 | 0,456 |
+| **3. Gradient Boosting (Pós-Tuning)** | **0,499 ± 0,005** | **0,782 ± 0,004** | **0,504** | **0,785** | **0,674** |
+| 4. Escolha Livre — MLP (Pós-Tuning) | 0,475 ± 0,010 | 0,779 ± 0,008 | 0,483 | 0,783 | 0,131 |
+
+As notas no teste ficaram dentro da faixa da validação cruzada (ligeiramente acima, diferença de até 0,008), e a ordem dos modelos se manteve. Isso indica que as escolhas feitas por validação não se ajustaram demais aos folds e que a estimativa de desempenho é confiável.
 
 ### 5.3. Conclusões e Limitações
-*(Análise crítica dos erros da matriz de confusão e importância das variáveis a ser preenchida após a Etapa 4).*
+
+**Modelo escolhido.** O Gradient Boosting (`HistGradientBoostingClassifier`, `class_weight="balanced"`, após a busca) teve o melhor resultado em todas as métricas principais, com custo de treino baixo (cerca de 12 s no treino completo). A Regressão Logística ficou a cerca de 0,01 em F1-Macro e ROC-AUC, treina em metade do tempo e tem coeficientes interpretáveis: é uma alternativa razoável se a explicação do modelo for prioridade.
+
+**Onde o modelo erra.** Relatório de classificação no teste (Gradient Boosting):
+
+| Classe | Precisão | Recall | F1 | Casos |
+| :--- | :---: | :---: | :---: | :---: |
+| Com Vítimas Fatais | 0,229 | 0,674 | 0,342 | 1.042 |
+| Com Vítimas Feridas | 0,886 | 0,624 | 0,732 | 11.236 |
+| Sem Vítimas | 0,357 | 0,565 | 0,437 | 2.228 |
+
+Matriz de confusão normalizada por classe real (linhas: real; colunas: previsto):
+
+| Real \ Previsto | Fatais | Feridas | Sem Vítimas |
+| :--- | :---: | :---: | :---: |
+| Com Vítimas Fatais | **0,674** | 0,190 | 0,136 |
+| Com Vítimas Feridas | 0,187 | **0,624** | 0,189 |
+| Sem Vítimas | 0,119 | 0,316 | **0,565** |
+
+* O modelo identifica dois terços dos acidentes fatais, mas a **precisão da classe fatal é baixa (0,229)**: para cada acidente fatal sinalizado corretamente, há cerca de três alarmes falsos, quase todos acidentes com feridos. É a consequência direta do `class_weight="balanced"`, que troca precisão por recall na classe rara. Para uso em triagem (priorizar atendimento), esse equilíbrio é aceitável; para outros usos, o limiar de decisão poderia ser ajustado.
+* A maior confusão entre as classes não fatais é de "Sem Vítimas" previstos como "Com Vítimas Feridas" (31,6%): as circunstâncias registradas (via, horário, tipo de acidente) são muito parecidas entre um acidente sem vítimas e um com feridos leves.
+
+**Importância das variáveis.** Pela importância por permutação (queda no F1-Macro ao embaralhar a coluna, em uma fatia de validação do treino), as variáveis que mais contribuem são `tipo_acidente` (0,082), `veiculos` (0,021), `causa_acidente` (0,019), a hora do dia (`hora_cos` 0,014 e `hora_sin` 0,007), `latitude` (0,012) e `uso_solo` (0,008). Mês, fase do dia, condição meteorológica e `uf` têm importância próxima de zero: fase do dia e `uf` são redundantes com a hora e com as coordenadas, e a condição meteorológica confirma a EDA, em que a chuva não aumentava a gravidade.
+
+**Resposta à pergunta preditiva.** É possível prever a gravidade bem acima do acaso (F1-Macro 0,50 contra 0,33 da linha de base; ROC-AUC 0,79), mas não com precisão alta. As circunstâncias registradas explicam parte da gravidade; o restante depende de fatores que a base não traz.
+
+**Limitações.**
+* **Variáveis pós-fato:** `tipo_acidente` e `causa_acidente` só existem depois do acidente e respondem por boa parte do desempenho (seção 4.3). Sem elas, o F1-Macro cai para 0,40.
+* **Rede neural sem ponderação de classes:** o `MLPClassifier` não aceita `class_weight`, e por isso quase não prevê a classe fatal (recall 0,13 no teste), apesar do ROC-AUC alto. Uma reamostragem do treino (por exemplo, sobreamostrar a classe fatal dentro de cada fold) poderia corrigir isso, e fica como trabalho futuro.
+* **Um único ano de dados (2025):** não sabemos se o modelo se mantém em outros anos.
+* **Fatores não registrados:** velocidade, uso de cinto e capacete, tipo de veículo e tempo de socorro influenciam a gravidade e não estão na base agrupada por ocorrência.

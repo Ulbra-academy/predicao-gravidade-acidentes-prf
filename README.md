@@ -55,4 +55,4 @@ Rode os notebooks em ordem:
 
 ## Situação
 
-O código das cinco etapas está escrito e foi testado com dados sintéticos no formato da PRF. **Ainda falta executar sobre o CSV real**; os resultados do relatório estão marcados como "A preencher".
+As cinco etapas foram executadas sobre o `datatran2025.csv` (29/11/2026). Modelo escolhido: Gradient Boosting, com F1-Macro de 0,504 e ROC-AUC de 0,785 no conjunto de teste. Os resultados completos estão no `RELATORIO.md` e em `resultados/`.

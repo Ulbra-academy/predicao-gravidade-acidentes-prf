@@ -1,0 +1,6 @@
+,f1_macro (CV),roc_auc (CV),f1_macro (teste),recall_fatal (teste),roc_auc (teste),acuracia_balanceada (teste)
+0. Linha de base,0.335,0.501,0.329,0.064,0.498,0.329
+1. Regressão Logística,0.487,0.77,0.488,0.655,0.773,0.607
+2. Árvore de Decisão,0.491,0.632,0.499,0.456,0.638,0.508
+3. Gradient Boosting,0.499,0.782,0.504,0.674,0.785,0.621
+4. Rede Neural (MLP),0.475,0.779,0.483,0.131,0.783,0.446
