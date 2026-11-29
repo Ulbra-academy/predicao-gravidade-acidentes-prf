@@ -108,12 +108,12 @@ Seguem **em aberto**, porque dependem da exploração com os dados reais: alvo m
 * [x] Preencher as células de observações do notebook 01 e a seção 2 do relatório com os números reais.
 * [x] Decidir entre alvo multiclasse e binário e ajustar `ALVO` no notebook 03.
 * [x] Conferir no notebook 02 se os indicadores de `tracado_via` cobrem os elementos do CSV real.
-* [ ] Rodar o notebook 03, registrar a validação cruzada e a busca de hiperparâmetros, e só então fazer a avaliação final no teste.
+* [x] Rodar o notebook 03, registrar a validação cruzada e a busca de hiperparâmetros, e só então fazer a avaliação final no teste.
 * [ ] Preencher a sessão 02 deste diário.
 
 ---
 
-## Sessão 04 - 29/11/2026: Exploração com os dados reais e início da modelagem
+## Sessão 04 - 29/11/2026: Exploração com os dados reais, modelagem e avaliação final
 
 ### 1. O que tentamos
 1. **Versionamos o trabalho da Sessão 03.** A versão reorganizada (notebooks 01 a 03, `src/`, `README.md`, `RELATORIO.md`, `DIARIO.md`) existia só em um zip no Google Drive e foi levada para o repositório, substituindo o script inicial e as versões antigas do diário e do relatório.
