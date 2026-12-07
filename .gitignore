@@ -6,3 +6,6 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .venv/
+
+# material de estudo pessoal (não versionado)
+estudo_podcast.md

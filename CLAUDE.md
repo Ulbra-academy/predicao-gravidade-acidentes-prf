@@ -55,7 +55,7 @@ Quatro sessões: 01 (25/10), 02 (15/11), 03 (29/11, avaliação final no teste) 
 
 ## Apresentação
 
-Slides (10 minutos, 11 slides) no Claude: https://claude.ai/artifact/BxFFKgcvjCwzV9FrLHVRjD. Identidade visual do `icon.jpeg`: fundo `#061528`, verde `#45BC56`, amarelo `#F7D530` (marca risco e a classe fatal), azul `#0D5F97`, painel `#082A3F`. Divisão: Danilo (problema, vazamento, exploração), Joao Victor (preparação, modelos, ajustes), Lucas (resultados, erros, conclusões).
+Slides (10 minutos, 11 slides) no Claude: https://claude.ai/artifact/BxFFKgcvjCwzV9FrLHVRjD. Exportados em PowerPoint (fontes atuais embutidas) na raiz: `Predição de Gravidade de Acidentes (PRF) — Apresentação.pptx`. O `estudo_podcast.md` na raiz é material de estudo pessoal e fica fora do versionamento (`.gitignore`). Identidade visual do `icon.jpeg`: fundo `#061528`, verde `#45BC56`, amarelo `#F7D530` (marca risco e a classe fatal), azul `#0D5F97`, painel `#082A3F`. Divisão: Danilo (problema, vazamento, exploração), Joao Victor (preparação, modelos, ajustes), Lucas (resultados, erros, conclusões).
 
 ## Pendências
 

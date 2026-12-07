@@ -10,6 +10,7 @@ Projeto prático de Machine Learning (G2). A partir das circunstâncias de um ac
 ├── README.md                 este arquivo
 ├── RELATORIO.md              relatório técnico
 ├── DIARIO.md                 diário de bordo (o que tentamos, o que deu errado, o que decidimos)
+├── Predição de Gravidade de Acidentes (PRF) — Apresentação.pptx   slides da apresentação final
 ├── requirements.txt
 ├── notebooks/
 │   ├── 01_exploracao.ipynb               Etapa 1: exploração e separação do teste

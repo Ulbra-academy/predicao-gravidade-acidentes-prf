@@ -147,6 +147,7 @@ Seguem **em aberto**, porque dependem da exploração com os dados reais: alvo m
 1. **Conferimos o que faltava para a entrega**, com apoio do assistente de IA (Claude): pendências do diário, decisões ainda marcadas como “a confirmar” e a reprodução do zero, que nunca tinha sido testada.
 2. **Testamos a reprodução do zero seguindo o README.** Clonamos o repositório numa pasta limpa, criamos um ambiente novo só com o `requirements.txt`, copiamos o `datatran2025.csv` para `data/raw/` e executamos os notebooks 01 a 03 em sequência. Na cópia, o notebook 03 rodou com `AVALIAR_NO_TESTE = False`, para não usar o conjunto de teste de novo. A execução completa levou cerca de 7 minutos (6m36s só no notebook 03).
 3. **Montamos a apresentação de 10 minutos** (11 slides), com a identidade visual do logo do projeto (`icon.jpeg`: fundo azul-escuro, verde, amarelo e o motivo de rede de nós) e notas de fala para cada integrante.
+4. **Exportamos os slides para PowerPoint** e adicionamos o arquivo na raiz do repositório (`Predição de Gravidade de Acidentes (PRF) — Apresentação.pptx`).
 
 ### 2. O que deu errado / O que descartamos (e por quê)
 * **O ambiente virtual do projeto parou de funcionar.** O `.venv` tinha sido criado com Python 3.14, e o sistema passou para o Python 3.15, então as bibliotecas instaladas deixaram de ser encontradas. Recriamos o ambiente com `uv venv --python 3.14`. A instalação do `requirements.txt` também funciona no Python 3.15.
@@ -158,8 +159,9 @@ Seguem **em aberto**, porque dependem da exploração com os dados reais: alvo m
 2. **Resultados mantidos como estão.** A reprodução confirmou os números do relatório, e nenhum deles foi recalculado com o teste.
 3. **Versões testadas registradas no README** (Python 3.14, scikit-learn 1.9.1, pandas 3.1, numpy 2.5), para quem for reproduzir saber de onde partir.
 4. **Divisão da apresentação:** Danilo apresenta o problema, o vazamento e a exploração; Joao Victor, a preparação, os modelos e os ajustes; Lucas, os resultados, os erros do modelo e as conclusões.
+5. **Formato do arquivo da apresentação:** PowerPoint com as fontes do deck (Inter e Space Grotesk) embutidas, para continuar editável e com o mesmo visual. A opção “fontes básicas” trocaria tudo por Arial, e “slides como imagens” perderia a edição.
 
 ### 4. Próximos passos
 * [ ] Revisar o relatório em grupo.
 * [ ] Ensaiar a apresentação, cronometrando os 10 minutos, antes de 12/12/2026.
-* [ ] Exportar os slides em PDF e levar uma cópia para a apresentação.
+* [ ] Levar também um PDF dos slides, caso o computador da apresentação não abra as fontes embutidas.
