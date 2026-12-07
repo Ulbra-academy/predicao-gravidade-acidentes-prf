@@ -53,25 +53,11 @@ Avaliamos inicialmente quatro candidatos:
 
 ### 4. Próximos passos (Sessão 02)
 * [x] Comunicar oficialmente o tema e o dataset ao professor até **26/10/2026**.
-* [ ] Executar a exploração sobre o CSV baixado para quantificar valores ausentes, inspecionar a multivaloração da coluna `tracado_via` (que concatena múltiplos atributos separados por `;`) e realizar a separação estratificada entre treino ($80\%$) e teste ($20\%$).
+* [x] Executar a exploração sobre o CSV baixado para quantificar valores ausentes, inspecionar a multivaloração da coluna `tracado_via` (que concatena múltiplos atributos separados por `;`) e realizar a separação estratificada entre treino ($80\%$) e teste ($20\%$). *(Feito nas Sessões 02 e 03.)*
 
 ---
 
-## Sessão 02 - 09/11/2026: [título a preencher]
-
-> **A preencher pelo grupo.** O repositório não tem registro do que foi feito nesta data (o único commit é de 26/10/2026), então esta sessão ficou em branco de propósito, em vez de ser reconstruída de memória.
-
-### 1. O que tentamos
-
-### 2. O que deu errado / O que descartamos (e por quê)
-
-### 3. O que decidimos e por quê
-
-### 4. Próximos passos
-
----
-
-## Sessão 03 - 15/11/2026: Revisão frente aos requisitos, reorganização do repositório e código das Etapas 1 a 5
+## Sessão 02 - 15/11/2026: Revisão frente aos requisitos, reorganização do repositório e código das Etapas 1 a 5
 
 ### 1. O que tentamos
 Conferimos o estado do projeto contra os cinco requisitos do trabalho (exploração, preparação, quatro modelos, avaliação honesta e busca de hiperparâmetros), com apoio de um assistente de IA (Claude) na revisão e na escrita do código. A partir da revisão:
@@ -90,7 +76,7 @@ Conferimos o estado do projeto contra os cinco requisitos do trabalho (exploraç
 * **Tempo de execução:** o notebook 03 levou cerca de 5 minutos com 6.000 linhas em 2 núcleos. Com a base real (dez vezes maior) a busca de hiperparâmetros pode demorar bastante; deixamos o parâmetro `AMOSTRA_BUSCA` para rodar a busca em uma amostra estratificada do treino, se necessário.
 
 ### 3. O que decidimos e por quê
-Decisões propostas nesta sessão, **a confirmar pelo grupo**:
+Decisões propostas nesta sessão e **confirmadas pelo grupo** em 06/12/2026 (Sessão 04):
 
 1. **Ano da base:** `datatran2025.csv` (ano completo mais recente).
 2. **Método de conjunto:** `HistGradientBoostingClassifier`, por ser rápido em dezenas de milhares de linhas e aceitar `class_weight="balanced"`.
@@ -103,20 +89,20 @@ Decisões propostas nesta sessão, **a confirmar pelo grupo**:
 
 Seguem **em aberto**, porque dependem da exploração com os dados reais: alvo multiclasse ou binário, e as justificativas de preparação que citam números.
 
-### 4. Próximos passos (Sessão 04)
+### 4. Próximos passos (Sessão 03)
 * [x] Baixar `datatran2025.csv` para `data/raw/` e rodar o `01_exploracao.ipynb`.
 * [x] Preencher as células de observações do notebook 01 e a seção 2 do relatório com os números reais.
 * [x] Decidir entre alvo multiclasse e binário e ajustar `ALVO` no notebook 03.
 * [x] Conferir no notebook 02 se os indicadores de `tracado_via` cobrem os elementos do CSV real.
 * [x] Rodar o notebook 03, registrar a validação cruzada e a busca de hiperparâmetros, e só então fazer a avaliação final no teste.
-* [ ] Preencher a sessão 02 deste diário.
+* [x] Resolver a sessão em branco de 09/11/2026. *(Removida na Sessão 04: o grupo não trabalhou nesse dia.)*
 
 ---
 
-## Sessão 04 - 29/11/2026: Exploração com os dados reais, modelagem e avaliação final
+## Sessão 03 - 29/11/2026: Exploração com os dados reais, modelagem e avaliação final
 
 ### 1. O que tentamos
-1. **Versionamos o trabalho da Sessão 03.** A versão reorganizada (notebooks 01 a 03, `src/`, `README.md`, `RELATORIO.md`, `DIARIO.md`) existia só em um zip no Google Drive e foi levada para o repositório, substituindo o script inicial e as versões antigas do diário e do relatório.
+1. **Versionamos o trabalho da Sessão 02.** A versão reorganizada (notebooks 01 a 03, `src/`, `README.md`, `RELATORIO.md`, `DIARIO.md`) existia só em um zip no Google Drive e foi levada para o repositório, substituindo o script inicial e as versões antigas do diário e do relatório.
 2. **Baixamos a base de 2025** do Portal de Dados Abertos da PRF nos três formatos (por ocorrência, por pessoa e por pessoa com todas as causas). Só o `datatran2025.csv` (por ocorrência) é usado; os outros ficam em `data/raw/` sem uso, conforme a decisão da Sessão 01.
 3. **Rodamos os notebooks 01 e 02 sobre o CSV real** e preenchemos as observações do notebook 01, as confirmações do notebook 02 e as seções 2 e 3 do relatório com os números observados.
 4. **Rodamos o notebook 03 em duas etapas.** Primeiro só com validação cruzada (`AVALIAR_NO_TESTE = False`, 8m50s em 12 núcleos): quatro modelos, poda da árvore, busca de hiperparâmetros com 20 combinações no treino completo (sem precisar do `AMOSTRA_BUSCA`) e comparação com e sem `tipo_acidente`/`causa_acidente`. Depois de conferir os resultados e corrigir a árvore (item 2), rodamos uma única vez com `AVALIAR_NO_TESTE = True` (6m13s).
@@ -146,6 +132,34 @@ Seguem **em aberto**, porque dependem da exploração com os dados reais: alvo m
 ### 4. Próximos passos
 * [x] Registrar no relatório (seção 4) e nas observações do notebook 03 os resultados da validação cruzada, da poda e da busca de hiperparâmetros.
 * [x] Rodar a avaliação final no teste, uma única vez, e preencher a seção 5 do relatório.
-* [ ] Revisar o relatório em grupo e preparar a apresentação de 12/12/2026.
-* [ ] Preencher a sessão 02 deste diário.
-* [ ] Confirmar com o grupo as decisões propostas na Sessão 03.
+* [ ] Revisar o relatório em grupo.
+* [x] Preparar a apresentação de 12/12/2026. *(Sessão 04.)*
+* [x] Resolver a sessão em branco de 09/11/2026. *(Removida na Sessão 04.)*
+* [x] Confirmar com o grupo as decisões propostas na Sessão 02. *(Confirmadas em 06/12/2026.)*
+
+---
+
+## Sessão 04 - 06/12/2026: Reprodução do zero, apresentação e fechamento da entrega
+
+> Sessão **posterior à avaliação final** no conjunto de teste (Sessão 03). Nada no modelo, nos atributos ou nos hiperparâmetros foi alterado, e o teste não foi reexecutado: esta sessão mexe só em documentação, ambiente e apresentação.
+
+### 1. O que tentamos
+1. **Conferimos o que faltava para a entrega**, com apoio do assistente de IA (Claude): pendências do diário, decisões ainda marcadas como “a confirmar” e a reprodução do zero, que nunca tinha sido testada.
+2. **Testamos a reprodução do zero seguindo o README.** Clonamos o repositório numa pasta limpa, criamos um ambiente novo só com o `requirements.txt`, copiamos o `datatran2025.csv` para `data/raw/` e executamos os notebooks 01 a 03 em sequência. Na cópia, o notebook 03 rodou com `AVALIAR_NO_TESTE = False`, para não usar o conjunto de teste de novo. A execução completa levou cerca de 7 minutos (6m36s só no notebook 03).
+3. **Montamos a apresentação de 10 minutos** (11 slides), com a identidade visual do logo do projeto (`icon.jpeg`: fundo azul-escuro, verde, amarelo e o motivo de rede de nós) e notas de fala para cada integrante.
+
+### 2. O que deu errado / O que descartamos (e por quê)
+* **O ambiente virtual do projeto parou de funcionar.** O `.venv` tinha sido criado com Python 3.14, e o sistema passou para o Python 3.15, então as bibliotecas instaladas deixaram de ser encontradas. Recriamos o ambiente com `uv venv --python 3.14`. A instalação do `requirements.txt` também funciona no Python 3.15.
+* **A comparação automática da reprodução acusou diferença**, mas só na coluna de tempo de treino, que depende da máquina. Todas as métricas (F1-macro, recall da classe fatal, ROC-AUC e acurácia balanceada, com média e desvio-padrão) saíram idênticas às da Sessão 03.
+* **A sessão de 09/11/2026 estava em branco** desde a reorganização do diário. O grupo confirmou que não trabalhou nesse dia, então removemos a sessão e renumeramos as seguintes: 15/11/2026 passou a ser a Sessão 02 e 29/11/2026, a Sessão 03.
+
+### 3. O que decidimos e por quê
+1. **Decisões da Sessão 02 confirmadas pelo grupo:** ano 2025, `HistGradientBoostingClassifier` como método de conjunto, `pessoas` removida e `veiculos` mantida, `tipo_acidente` e `causa_acidente` mantidas com comparação, `municipio` removida, mês cíclico, `DummyClassifier` como linha de base e teste protegido por `AVALIAR_NO_TESTE`.
+2. **Resultados mantidos como estão.** A reprodução confirmou os números do relatório, e nenhum deles foi recalculado com o teste.
+3. **Versões testadas registradas no README** (Python 3.14, scikit-learn 1.9.1, pandas 3.1, numpy 2.5), para quem for reproduzir saber de onde partir.
+4. **Divisão da apresentação:** Danilo apresenta o problema, o vazamento e a exploração; Joao Victor, a preparação, os modelos e os ajustes; Lucas, os resultados, os erros do modelo e as conclusões.
+
+### 4. Próximos passos
+* [ ] Revisar o relatório em grupo.
+* [ ] Ensaiar a apresentação, cronometrando os 10 minutos, antes de 12/12/2026.
+* [ ] Exportar os slides em PDF e levar uma cópia para a apresentação.

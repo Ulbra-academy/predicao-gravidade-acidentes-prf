@@ -42,7 +42,11 @@ Rode os notebooks em ordem:
 
 1. `01_exploracao.ipynb` lê o CSV, separa 20% para teste e grava `data/interim/train.csv` e `test.csv`.
 2. `02_preparacao.ipynb` mostra e justifica cada transformação.
-3. `03_modelagem_e_avaliacao.ipynb` treina os quatro modelos, faz a validação cruzada e a busca de hiperparâmetros. A avaliação no teste só roda com `AVALIAR_NO_TESTE = True`, uma única vez, no fim.
+3. `03_modelagem_e_avaliacao.ipynb` treina os quatro modelos, faz a validação cruzada e a busca de hiperparâmetros. A avaliação no teste só roda com `AVALIAR_NO_TESTE = True`, uma única vez, no fim. O notebook está salvo com `True`, como na avaliação final; para conferir só a validação cruzada, mude para `False`.
+
+O notebook 03 leva de 6 a 9 minutos em 12 núcleos.
+
+**Reprodução conferida em 06/12/2026:** com um clone limpo e um ambiente novo instalado pelo `requirements.txt` (Python 3.14, scikit-learn 1.9.1, pandas 3.1, numpy 2.5), as métricas da validação cruzada saíram idênticas às do relatório. A instalação também funciona no Python 3.15.
 
 ## Modelos
 

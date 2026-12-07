@@ -22,18 +22,18 @@ Toda a documentação, comentários e mensagens de commit são em português (pt
 ## Como rodar
 
 ```bash
-uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt nbconvert ipykernel
+uv venv --python 3.14 .venv && uv pip install --python .venv/bin/python -r requirements.txt nbconvert ipykernel
 .venv/bin/python -m ipykernel install --user --name prf-venv
 cd notebooks
 ../.venv/bin/jupyter nbconvert --to notebook --execute --inplace \
   --ExecutePreprocessor.timeout=-1 --ExecutePreprocessor.kernel_name=prf-venv 01_exploracao.ipynb
 ```
 
-O CSV não é versionado: `data/raw/datatran2025.csv` (baixar "Agrupados por ocorrência" no portal de dados abertos da PRF). `data/` e `.venv/` estão no `.gitignore`. O notebook 03 leva cerca de 6 a 9 minutos em 12 núcleos.
+O CSV não é versionado: `data/raw/datatran2025.csv` (baixar "Agrupados por ocorrência" no portal de dados abertos da PRF). `data/` e `.venv/` estão no `.gitignore`. O notebook 03 leva cerca de 6 a 9 minutos em 12 núcleos. Se o Python do sistema mudar de versão, o `.venv` quebra (as bibliotecas ficam na pasta da versão antiga): recrie-o com o comando acima.
 
-## Estado em 29/11/2026
+## Estado em 06/12/2026
 
-As cinco etapas foram executadas sobre os dados reais e o relatório está preenchido.
+As cinco etapas foram executadas sobre os dados reais e o relatório está preenchido. A reprodução do zero foi conferida em 06/12/2026 (Sessão 04 do diário): métricas idênticas.
 
 - Base: 72.529 linhas × 30 colunas; treino 58.022 / teste 14.506. Classes no treino: Feridas 77,46%, Sem Vítimas 15,36%, Fatais 7,18%.
 - Alvo **multiclasse**, com `class_weight="balanced"`.
@@ -49,9 +49,15 @@ As cinco etapas foram executadas sobre os dados reais e o relatório está preen
 - Toda transformação que aprende estatísticas fica dentro do `Pipeline` (sem vazamento entre folds). Colunas de contagem de vítimas e `pessoas` são vazamento e nunca entram no modelo.
 - Registrar cada sessão de trabalho no `DIARIO.md` (o que tentamos / o que deu errado / o que decidimos / próximos passos).
 
+## Diário
+
+Quatro sessões: 01 (25/10), 02 (15/11), 03 (29/11, avaliação final no teste) e 04 (06/12, reprodução, apresentação e fechamento). Não houve trabalho em 09/11/2026; essa sessão em branco foi removida e as seguintes renumeradas. As decisões da Sessão 02 foram confirmadas pelo grupo.
+
+## Apresentação
+
+Slides (10 minutos, 11 slides) no Claude: https://claude.ai/artifact/BxFFKgcvjCwzV9FrLHVRjD. Identidade visual do `icon.jpeg`: fundo `#061528`, verde `#45BC56`, amarelo `#F7D530` (marca risco e a classe fatal), azul `#0D5F97`, painel `#082A3F`. Divisão: Danilo (problema, vazamento, exploração), Joao Victor (preparação, modelos, ajustes), Lucas (resultados, erros, conclusões).
+
 ## Pendências
 
-- Sessão 02 do diário (09/11/2026): só o grupo sabe o que foi feito.
-- Revisão do relatório em grupo e confirmação das decisões da Sessão 03.
-- Testar a reprodução do zero seguindo o README.
-- Slides da apresentação.
+- Revisão do relatório em grupo.
+- Ensaiar a apresentação (10 minutos) e exportar os slides em PDF.
